@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>ICE Ramadan Calendar</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+  :root {
+
+    --bg-deep: #071b2b;
+
+    --bg-mid: #103c3a;
+
+    --gold: #e8c36a;
+
+    --gold-dark: #b58a3a;
+
+    --teal: #0f766e;
+
+    --teal-light: #15958a;
+
+    --cream: #fff9e9;
+
+    --text-dark: #17332f;
+
+    --glass: rgba(255, 255, 255, 0.08);
+
+    --glass-border: rgba(245, 194, 73, 0.35);
+
+  }
+
+
+
+  * {
+
+    box-sizing: border-box;
+
+    margin: 0;
+
+    padding: 0;
+
+  }
+
+
+
+  body {
+
+    font-family: 'Plus Jakarta Sans', sans-serif;
+
+    background: radial-gradient(circle at top, #164b50 0%, #0a2636 58%, #061521 100%);
+
+    color: var(--cream);
+
+    min-height: 100vh;
+
+    overflow-x: hidden;
+
+    position: relative;
+
+  }
+
+
+
+  /* Starry Ramadan sky */
+
+  #star-canvas {
+
+    position: fixed;
+
+    top: 0;
+
+    left: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    pointer-events: none;
+
+    z-index: 1;
+
+  }
+
+
+
+  /* Ramadan lantern lights */
+
+  .lanterns-bar {
+
+    display: flex;
+
+    justify-content: space-around;
+
+    padding: 0 10px;
+
+    overflow: hidden;
+
+    position: relative;
+
+    z-index: 5;
+
+    border-bottom: 2px solid rgba(0, 0, 0, 0.4);
+
+  }
+
+
+
+  .lantern {
+
+    width: 16px;
+
+    height: 27px;
+
+    border-radius: 5px 5px 9px 9px;
+
+    margin-top: -2px;
+
+    animation: twinkle 2.2s infinite alternate;
+
+  }
+
+
+
+  .lantern:nth-child(4n+1) { background: #e8c36a; box-shadow: 0 4px 14px #e8c36a; animation-delay: 0.1s; }
+
+  .lantern:nth-child(4n+2) { background: #15958a; box-shadow: 0 4px 14px #15958a; animation-delay: 0.6s; }
+
+  .lantern:nth-child(4n+3) { background: #d7a84e; box-shadow: 0 4px 14px #d7a84e; animation-delay: 1.1s; }
+
+  .lantern:nth-child(4n+4) { background: #72b9ae; box-shadow: 0 4px 14px #72b9ae; animation-delay: 1.6s; }
+
+
+
+  @keyframes twinkle {
+
+    0% { opacity: 0.45; transform: scale(0.95); }
+
+    100% { opacity: 1; transform: scale(1.06); }
+
+  }
+
+
+
+  .container {
+
+    max-width: 1120px;
+
+    margin: 0 auto;
+
+    padding: 24px 20px 60px;
+
+    position: relative;
+
+    z-index: 3;
+
+  }
+
+
+
+  /* Header & Controls */
+
+  header {
+
+    text-align: center;
+
+    margin-bottom: 28px;
+
+  }
+
+
+
+  .badge {
+
+    display: inline-block;
+
+    background: rgba(245, 194, 73, 0.15);
+
+    border: 1px solid var(--gold);
+
+    color: var(--gold);
+
+    padding: 6px 16px;
+
+    border-radius: 999px;
+
+    font-size: 0.85rem;
+
+    font-weight: 600;
+
+    letter-spacing: 0.05em;
+
+    text-transform: uppercase;
+
+    margin-bottom: 12px;
+
+  }
+
+
+
+  h1 {
+
+    font-family: 'Cormorant Garamond', serif;
+
+    font-size: clamp(2.4rem, 5vw, 4rem);
+
+    color: var(--gold);
+
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+
+    line-height: 1.1;
+
+    margin-bottom: 10px;
+
+  }
+
+
+
+  .subtitle {
+
+    max-width: 640px;
+
+    margin: 0 auto 22px;
+
+    color: rgba(255, 249, 235, 0.85);
+
+    font-size: 1.02rem;
+
+    line-height: 1.5;
+
+  }
+
+
+
+  .toolbar {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    justify-content: center;
+
+    gap: 12px;
+
+    background: var(--glass);
+
+    backdrop-filter: blur(10px);
+
+    border: 1px solid var(--glass-border);
+
+    padding: 12px 18px;
+
+    border-radius: 16px;
+
+    max-width: 780px;
+
+    margin: 0 auto;
+
+  }
+
+
+
+  .btn {
+
+    background: rgba(255, 255, 255, 0.1);
+
+    color: var(--cream);
+
+    border: 1px solid rgba(255, 255, 255, 0.22);
+
+    padding: 9px 16px;
+
+    border-radius: 10px;
+
+    font-family: inherit;
+
+    font-size: 0.9rem;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    transition: all 0.2s ease;
+
+  }
+
+
+
+  .btn:hover {
+
+    background: rgba(255, 255, 255, 0.2);
+
+    transform: translateY(-1px);
+
+  }
+
+
+
+  .btn.active {
+
+    background: var(--gold);
+
+    color: var(--text-dark);
+
+    border-color: var(--gold);
+
+  }
+
+
+
+  .btn-primary {
+
+    background: var(--teal);
+
+    border-color: var(--teal-light);
+
+    color: #fff;
+
+  }
+
+
+
+  .btn-primary:hover {
+
+    background: var(--teal-light);
+
+  }
+
+
+
+  /* Grid of 30 Ramadan days */
+
+  .calendar-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+
+    gap: 18px;
+
+    perspective: 1200px;
+
+  }
+
+
+
+  .door-wrapper {
+
+    position: relative;
+
+    height: 185px;
+
+    border-radius: 18px;
+
+    cursor: pointer;
+
+    user-select: none;
+
+  }
+
+
+
+  .door-wrapper.day-30 {
+
+    grid-column: span 2;
+
+  }
+
+
+
+  @media (max-width: 480px) {
+
+    .calendar-grid {
+
+      grid-template-columns: repeat(2, 1fr);
+
+      gap: 12px;
+
+    }
+
+    .door-wrapper {
+
+      height: 155px;
+
+    }
+
+    .door-wrapper.day-30 {
+
+      grid-column: span 2;
+
+    }
+
+  }
+
+
+
+  /* Inside behind the door */
+
+  .door-inside {
+
+    position: absolute;
+
+    inset: 0;
+
+    background: linear-gradient(145deg, #fffdf7 0%, #f1e7ce 100%);
+
+    color: var(--text-dark);
+
+    border-radius: 18px;
+
+    padding: 16px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    text-align: center;
+
+    box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.2);
+
+    border: 2px solid var(--gold);
+
+  }
+
+
+
+  .door-inside .inside-emoji {
+
+    font-size: 2rem;
+
+    margin-bottom: 6px;
+
+  }
+
+
+
+  .door-inside .inside-title {
+
+    font-weight: 700;
+
+    font-size: 0.92rem;
+
+    color: var(--teal);
+
+    margin-bottom: 4px;
+
+    display: -webkit-box;
+
+    -webkit-line-clamp: 2;
+
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+
+  }
+
+
+
+  .door-inside .inside-hint {
+
+    font-size: 0.76rem;
+
+    color: #556660;
+
+    font-weight: 600;
+
+  }
+
+
+
+  /* Front swinging door */
+
+  .door-front {
+
+    position: absolute;
+
+    inset: 0;
+
+    border-radius: 18px;
+
+    transform-origin: left center;
+
+    transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.3s ease;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: space-between;
+
+    padding: 16px;
+
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+
+    border: 2px solid rgba(245, 194, 73, 0.45);
+
+    backface-visibility: hidden;
+
+  }
+
+
+
+   .door-front.pattern-teal {
+
+    background: linear-gradient(135deg, #167c75 0%, #0b4848 100%);
+
+  }
+
+
+
+   .door-front.pattern-emerald {
+
+    background: linear-gradient(135deg, #145b4b 0%, #0b302d 100%);
+
+  }
+
+
+
+   .door-front.pattern-gold {
+
+    background: linear-gradient(135deg, #c49a43 0%, #79551e 100%);
+
+  }
+
+
+
+  .door-wrapper:hover .door-front {
+
+    box-shadow: 0 14px 28px rgba(245, 194, 73, 0.28);
+
+    border-color: var(--gold);
+
+  }
+
+
+
+  .door-wrapper.opened .door-front {
+
+    transform: rotateY(-108deg);
+
+    pointer-events: none;
+
+  }
+
+
+
+  .door-top {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+  }
+
+
+
+  .door-number {
+
+    font-family: 'Cormorant Garamond', serif;
+
+    font-size: 2.35rem;
+
+    font-weight: 700;
+
+    color: var(--gold);
+
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+
+    line-height: 1;
+
+  }
+
+
+
+  .door-status {
+
+    font-size: 0.72rem;
+
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.04em;
+
+    padding: 4px 8px;
+
+    border-radius: 999px;
+
+    background: rgba(0, 0, 0, 0.28);
+
+    color: var(--cream);
+
+  }
+
+
+
+  .door-icon {
+
+    font-size: 2.1rem;
+
+    text-align: center;
+
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));
+
+  }
+
+
+
+  .door-footer {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    font-size: 0.78rem;
+
+    color: rgba(255, 249, 235, 0.85);
+
+    font-weight: 500;
+
+  }
+
+
+
+  .knob {
+
+    width: 12px;
+
+    height: 12px;
+
+    border-radius: 50%;
+
+    background: radial-gradient(circle at 30% 30%, #ffe699, #b57d14);
+
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+
+  }
+
+
+
+  /* Shake animation for locked doors */
+
+  @keyframes shake {
+
+    0%, 100% { transform: translateX(0); }
+
+    20%, 60% { transform: translateX(-6px); }
+
+    40%, 80% { transform: translateX(6px); }
+
+  }
+
+
+
+  .shake {
+
+    animation: shake 0.4s ease;
+
+  }
+
+
+
+  /* Modal */
+
+  .modal-backdrop {
+
+    position: fixed;
+
+    inset: 0;
+
+    background: rgba(5, 17, 13, 0.8);
+
+    backdrop-filter: blur(6px);
+
+    display: none;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 20px;
+
+    z-index: 50;
+
+  }
+
+
+
+  .modal-backdrop.show {
+
+    display: flex;
+
+    animation: fadeIn 0.25s ease;
+
+  }
+
+
+
+  @keyframes fadeIn {
+
+    from { opacity: 0; }
+
+    to { opacity: 1; }
+
+  }
+
+
+
+  .modal-card {
+
+    background: linear-gradient(160deg, #fffdf8 0%, #f7eedc 100%);
+
+    color: var(--text-dark);
+
+    max-width: 540px;
+
+    width: 100%;
+
+    border-radius: 24px;
+
+    padding: 32px 28px;
+
+    position: relative;
+
+    border: 3px solid var(--gold);
+
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+
+    text-align: center;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+  }
+
+
+
+  .modal-close {
+
+    position: absolute;
+
+    top: 16px;
+
+    right: 16px;
+
+    width: 36px;
+
+    height: 36px;
+
+    border-radius: 50%;
+
+    border: none;
+
+    background: rgba(29, 43, 38, 0.1);
+
+    color: var(--text-dark);
+
+    font-size: 1.2rem;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+  }
+
+
+
+  .modal-close:hover {
+
+    background: rgba(29, 43, 38, 0.2);
+
+  }
+
+
+
+  .modal-day-pill {
+
+    display: inline-block;
+
+    background: var(--teal);
+
+    color: #fff;
+
+    font-weight: 700;
+
+    font-size: 0.82rem;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.06em;
+
+    padding: 5px 14px;
+
+    border-radius: 999px;
+
+    margin-bottom: 12px;
+
+  }
+
+
+
+  .modal-emoji {
+
+    font-size: 3.4rem;
+
+    margin-bottom: 10px;
+
+  }
+
+
+
+  .modal-title {
+
+    font-family: 'Cormorant Garamond', serif;
+
+    font-size: 2.1rem;
+
+    color: var(--teal);
+
+    margin-bottom: 12px;
+
+    line-height: 1.15;
+
+  }
+
+
+
+  .modal-body {
+
+    font-size: 1.03rem;
+
+    line-height: 1.6;
+
+    color: #2c3e37;
+
+    margin-bottom: 18px;
+
+  }
+
+
+
+  .reveal-box {
+
+    background: rgba(19, 56, 45, 0.08);
+
+    border: 1px dashed #194d3e;
+
+    border-radius: 14px;
+
+    padding: 14px;
+
+    margin-top: 12px;
+
+    font-weight: 600;
+
+    color: #13382d;
+
+  }
+
+
+
+  /* Customizer Form */
+
+  .custom-form {
+
+    text-align: left;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 14px;
+
+  }
+
+
+
+  .custom-form label {
+
+    font-size: 0.85rem;
+
+    font-weight: 700;
+
+    color: #1d2b26;
+
+    display: block;
+
+    margin-bottom: 4px;
+
+  }
+
+
+
+  .custom-form input,
+
+  .custom-form textarea,
+
+  .custom-form select {
+
+    width: 100%;
+
+    padding: 10px 12px;
+
+    border-radius: 10px;
+
+    border: 1px solid #c5bca8;
+
+    font-family: inherit;
+
+    font-size: 0.95rem;
+
+    background: #fff;
+
+    color: #1d2b26;
+
+  }
+
+
+
+  .custom-form textarea {
+
+    min-height: 85px;
+
+    resize: vertical;
+
+  }
+
+
+
+  /* Toast Notification */
+
+  .toast {
+
+    position: fixed;
+
+    bottom: 24px;
+
+    left: 50%;
+
+    transform: translateX(-50%) translateY(100px);
+
+    background: #13382d;
+
+    color: var(--cream);
+
+    border: 1px solid var(--gold);
+
+    padding: 12px 22px;
+
+    border-radius: 999px;
+
+    font-size: 0.92rem;
+
+    font-weight: 600;
+
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+
+    z-index: 100;
+
+    transition: transform 0.3s ease;
+
+    text-align: center;
+
+  }
+
+
+
+  .toast.show {
+
+    transform: translateX(-50%) translateY(0);
+
+  }
+
+
+
+  footer {
+
+    text-align: center;
+
+    margin-top: 40px;
+
+    color: rgba(255, 249, 235, 0.65);
+
+    font-size: 0.88rem;
+
+  }
+
+</style>
+
+</head>
+
+<body>
+
+
+
+<canvas id="star-canvas"></canvas>
+
+
+
+<div class="lanterns-bar" id="lanterns-bar"></div>
+
+
+
+<div class="container">
+
+  <header>
+
+    <div class="badge" id="team-badge">✨ TBCS Ramadan Calendar ✨</div>
+
+    <h1 id="cal-title">TBCS Ramadan Calendar</h1>
+
+    <p class="subtitle" id="cal-subtitle">
+
+      A month of reflection, kindness and connection. Open a daily door for a Ramadan thought, team activity, trivia question or good deed.
+
+    </p>
+
+
+
+    <div class="toolbar">
+
+      <button class="btn" id="preview-toggle" onclick="togglePreviewMode()">
+
+        🔒 Daily Unlock: ON
+
+      </button>
+
+      <button class="btn" onclick="openCustomizer()">
+
+        ✏️ Customize Calendar
+
+      </button>
+
+      <button class="btn" id="sound-toggle" onclick="toggleSound()">
+
+        🔔 Gentle Chime: ON
+
+      </button>
+
+      <button class="btn btn-primary" onclick="resetDoors()">
+
+        🔄 Reset Open Days
+
+      </button>
+
+    </div>
+
+  </header>
+
+
+
+  <main class="calendar-grid" id="calendar-grid"></main>
+
+
+
+  <footer>
+
+    <p>Set the Ramadan start date in Customize Calendar so each day unlocks at the right time.</p>
+
+  </footer>
+
+</div>
+
+
+
+<!-- Surprise Reveal Modal -->
+
+<div class="modal-backdrop" id="surprise-modal" onclick="closeModalOnBackdrop(event, 'surprise-modal')">
+
+  <div class="modal-card">
+
+    <button class="modal-close" onclick="closeModal('surprise-modal')">✕</button>
+
+    <div class="modal-day-pill" id="m-day">Ramadan Day 1</div>
+
+    <div class="modal-emoji" id="m-emoji">🌙</div>
+
+    <h2 class="modal-title" id="m-title">Title</h2>
+
+    <div class="modal-body" id="m-body">Body text goes here.</div>
+
+    <div id="m-extra"></div>
+
+  </div>
+
+</div>
+
+
+
+<!-- Manager Customizer Modal -->
+
+<div class="modal-backdrop" id="custom-modal" onclick="closeModalOnBackdrop(event, 'custom-modal')">
+
+  <div class="modal-card">
+
+    <button class="modal-close" onclick="closeModal('custom-modal')">✕</button>
+
+    <div class="modal-day-pill">Calendar Settings</div>
+
+    <h2 class="modal-title" style="font-size:1.8rem;">Customize Your Ramadan Calendar</h2>
+
+    <div class="custom-form">
+
+      <div>
+
+        <label for="edit-company">Organisation / Team Name</label>
+
+        <input type="text" id="edit-company" placeholder="e.g., Acme Corp Team" />
+
+      </div>
+
+      <div>
+
+        <label for="edit-subtitle">Welcome Message</label>
+
+        <input type="text" id="edit-subtitle" />
+
+      </div>
+
+      <div>
+
+        <label for="edit-start-date">Ramadan start date (Gregorian)</label>
+
+        <input type="date" id="edit-start-date" />
+
+        <small style="color:#53665f;">Choose the date followed by your organisation. The date may vary by moon sighting or local calendar.</small>
+
+      </div>
+
+      <div>
+
+        <label for="edit-days">Calendar length</label>
+
+        <select id="edit-days">
+
+          <option value="29">29 days</option>
+
+          <option value="30">30 days</option>
+
+        </select>
+
+      </div>
+
+      <hr style="border:none; border-top:1px solid #dfd6c3; margin: 4px 0;">
+
+      <div>
+
+        <label for="edit-day-select">Edit a Ramadan Day</label>
+
+        <select id="edit-day-select" onchange="loadDayIntoEditor()"></select>
+
+      </div>
+
+      <div>
+
+        <label for="edit-door-title">Day Headline</label>
+
+        <input type="text" id="edit-door-title" />
+
+      </div>
+
+      <div>
+
+        <label for="edit-door-body">Message / Reflection / Activity</label>
+
+        <textarea id="edit-door-body"></textarea>
+
+      </div>
+
+      <div>
+
+        <label for="edit-door-answer">Reveal / Answer (Optional)</label>
+
+        <input type="text" id="edit-door-answer" placeholder="Leave blank if not needed" />
+
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:8px;">
+
+        <button class="btn" style="color:#1d2b26; border-color:#c5bca8;" onclick="closeModal('custom-modal')">Cancel</button>
+
+        <button class="btn btn-primary" onclick="saveCustomizations()">💾 Save Changes</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<div class="toast" id="toast">Message</div>
+
+
+
+<script>
+
+  const defaultCalendarData = {
+    company: "TBCS Ramadan Calendar",
+    subtitle: "A month of reflection, kindness and connection. Open a daily door for a Ramadan thought, team activity, trivia question or good deed.",
+    startDate: "",
+    days: 30,
+    doors: [
+      { day: 1, icon: "🌙", category: "Welcome", title: "A month of intention", body: "Welcome to Ramadan! As the month begins, take a moment to set a personal intention. What is one thing you hope to learn, improve or make more time for this month?", answer: "" },
+      { day: 2, icon: "🤲", category: "Reflection", title: "The value of intention", body: "Small actions can become meaningful when done with sincere intention. What is one everyday action you could approach more mindfully?", answer: "" },
+      { day: 3, icon: "📖", category: "Qur’an", title: "Make time to reflect", body: "If it suits your routine, set aside a few quiet minutes for Qur’an recitation or reflection today. What helps you make space for meaningful reading?", answer: "" },
+      { day: 4, icon: "💛", category: "Kindness", title: "A thoughtful gesture", body: "Do one small act of kindness today: check in on someone, offer help or share an encouraging message. What simple gesture can brighten someone’s day?", answer: "" },
+      { day: 5, icon: "🧠", category: "Trivia", title: "Ramadan knowledge", body: "What is the name of the meal Muslims eat to break their fast at sunset?", answer: "Iftar." },
+      { day: 6, icon: "🌿", category: "Wellbeing", title: "Make room to recharge", body: "Ramadan routines can feel different. Take a gentle pause, make time to rest and be considerate of the different routines people may have.", answer: "" },
+      { day: 7, icon: "🕌", category: "Community", title: "Think beyond yourself", body: "Community is an important part of Ramadan for many people. Is there a local initiative, charity or community group you could support?", answer: "" },
+      { day: 8, icon: "😊", category: "Gratitude", title: "Three things to appreciate", body: "Think of three things you are grateful for today. They can be small, everyday things that are easy to overlook.", answer: "" },
+      { day: 9, icon: "🍲", category: "Food", title: "Share a favourite", body: "What is a dish you enjoy at iftar or a food that reminds you of family, friends or home? Share a favourite (or a recipe) with the team.", answer: "" },
+      { day: 10, icon: "✨", category: "Reflection", title: "A first-ten-days check-in", body: "We are settling into the month. What has been a positive moment or useful change in your routine so far?", answer: "" },
+      { day: 11, icon: "📚", category: "Trivia", title: "A month in the lunar calendar", body: "The Islamic calendar is based on which natural cycle?", answer: "The lunar cycle, based on the phases of the Moon." },
+      { day: 12, icon: "🤝", category: "Team", title: "Make space for others", body: "A considerate team makes room for different needs and schedules. Ask a colleague if there is a small way you can make their day easier.", answer: "" },
+      { day: 13, icon: "💬", category: "Icebreaker", title: "A lesson you value", body: "What is one lesson, value or piece of advice that has stayed with you and helped shape the way you treat others?", answer: "" },
+      { day: 14, icon: "🌱", category: "Good deed", title: "Give quietly", body: "Consider doing a good deed without expecting recognition. It could be helping someone, donating or making time to listen.", answer: "" },
+      { day: 15, icon: "🌙", category: "Milestone", title: "Halfway reflection", body: "We are around the halfway point. What is one thing you would like to carry into the rest of Ramadan?", answer: "" },
+      { day: 16, icon: "🧩", category: "Trivia", title: "The pre-dawn meal", body: "What is the meal eaten before dawn during Ramadan commonly called?", answer: "Suhoor (also spelled suhur)." },
+      { day: 17, icon: "💚", category: "Wellbeing", title: "A gentle check-in", body: "People experience Ramadan in different ways. Take a moment to check in with yourself and approach others with patience and understanding.", answer: "" },
+      { day: 18, icon: "🎁", category: "Giving", title: "Think of someone else", body: "If you are able, consider supporting a cause or someone in need. What kind of giving or volunteering feels meaningful to you?", answer: "" },
+      { day: 19, icon: "🕊️", category: "Reflection", title: "Choose your words", body: "Words can comfort, encourage and bring people together. Make a conscious effort to speak kindly and avoid unnecessary negativity today.", answer: "" },
+      { day: 20, icon: "🌟", category: "Trivia", title: "Laylat al-Qadr", body: "What does the Arabic phrase Laylat al-Qadr commonly translate to?", answer: "The Night of Decree or the Night of Power." },
+      { day: 21, icon: "🤲", category: "Reflection", title: "Make time for prayer", body: "For those who observe, this is a reminder to make space for personal prayer, reflection and seeking guidance in a way that is meaningful to you.", answer: "" },
+      { day: 22, icon: "🌌", category: "Tradition", title: "The last ten nights", body: "The final ten nights of Ramadan are especially significant for many Muslims. What helps you make time for the things that matter most?", answer: "" },
+      { day: 23, icon: "💫", category: "Good deed", title: "Pass on a benefit", body: "Share something useful today: a helpful resource, a kind message, a skill or a little of your time.", answer: "" },
+      { day: 24, icon: "🧡", category: "Community", title: "Remember those around you", body: "Reach out to someone you have not spoken to recently. A short message can help someone feel remembered and included.", answer: "" },
+      { day: 25, icon: "📿", category: "Reflection", title: "A moment of stillness", body: "Take a few quiet minutes away from notifications. Reflect on what you have learned, what you appreciate and what you hope to improve.", answer: "" },
+      { day: 26, icon: "🌙", category: "Trivia", title: "The end of Ramadan", body: "What celebration marks the end of Ramadan?", answer: "Eid al-Fitr." },
+      { day: 27, icon: "💛", category: "Gratitude", title: "Recognise a colleague", body: "Send a genuine thank-you to someone who has helped you, supported the team or made work a little brighter.", answer: "" },
+      { day: 28, icon: "📝", category: "Reflection", title: "What will you carry forward?", body: "Think about a positive habit or lesson from Ramadan that you would like to continue after the month ends.", answer: "" },
+      { day: 29, icon: "🌿", category: "Well wishes", title: "A thoughtful close", body: "As Ramadan draws to a close, take a moment to appreciate the effort, generosity and patience shown by people around you.", answer: "" },
+      { day: 30, icon: "🎉", category: "Eid", title: "Eid Mubarak!", body: "Eid Mubarak to everyone celebrating! Wishing you and your loved ones a joyful Eid filled with peace, happiness and togetherness. Thank you for sharing this month with us.", answer: "" }
+    ]
+  };
+
+  let savedCalendarData = JSON.parse(localStorage.getItem('iceRamadanData') || 'null');
+  let calendarData = savedCalendarData && savedCalendarData.doors && savedCalendarData.doors.some(d => /Ramadan|Eid|Qur’an|Quran/i.test(d.title + ' ' + d.body))
+    ? savedCalendarData
+    : JSON.parse(JSON.stringify(defaultCalendarData));
+
+  let openedDoors = JSON.parse(localStorage.getItem('iceRamadanOpened')) || [];
+
+  let previewMode = false;
+
+  let soundEnabled = true;
+
+
+
+  // Build String Lights
+
+  function buildLights() {
+
+    const bar = document.getElementById('lanterns-bar');
+
+    const count = Math.floor(window.innerWidth / 38);
+
+    bar.innerHTML = '';
+
+    for (let i = 0; i < count; i++) {
+
+      const bulb = document.createElement('div');
+
+      bulb.className = 'lantern';
+
+      bar.appendChild(bulb);
+
+    }
+
+  }
+
+
+
+  // Subtle drifting star animation
+
+  function initStars() {
+
+    const canvas = document.getElementById('star-canvas');
+
+    const ctx = canvas.getContext('2d');
+
+    let width = canvas.width = window.innerWidth;
+
+    let height = canvas.height = window.innerHeight;
+
+
+
+    window.addEventListener('resize', () => {
+
+      width = canvas.width = window.innerWidth;
+
+      height = canvas.height = window.innerHeight;
+
+      buildLights();
+
+    });
+
+
+
+    const flakes = Array.from({ length: 95 }, () => ({
+
+      x: Math.random() * width,
+
+      y: Math.random() * height,
+
+      r: Math.random() * 3 + 1.2,
+
+      d: Math.random() * 1 + 0.4,
+
+      swing: Math.random() * Math.PI * 2
+
+    }));
+
+
+
+    function draw() {
+
+      ctx.clearRect(0, 0, width, height);
+
+      ctx.fillStyle = 'rgba(232, 195, 106, 0.78)';
+
+      ctx.beginPath();
+
+      for (const f of flakes) {
+
+        ctx.moveTo(f.x, f.y);
+
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+
+      }
+
+      ctx.fill();
+
+
+
+      for (const f of flakes) {
+
+        f.swing += 0.015;
+
+        f.y += f.d * 0.18;
+
+        f.x += Math.sin(f.swing) * 0.18;
+
+        if (f.y > height) {
+
+          f.y = -5;
+
+          f.x = Math.random() * width;
+
+        }
+
+      }
+
+      requestAnimationFrame(draw);
+
+    }
+
+    draw();
+
+  }
+
+
+
+  // Gentle Web Audio Chime
+
+  function playChime() {
+
+    if (!soundEnabled) return;
+
+    try {
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+      const ctx = new AudioCtx();
+
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+
+      notes.forEach((freq, idx) => {
+
+        const osc = ctx.createOscillator();
+
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+
+        gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.08);
+
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.08 + 0.6);
+
+        osc.connect(gain);
+
+        gain.connect(ctx.destination);
+
+        osc.start(ctx.currentTime + idx * 0.08);
+
+        osc.stop(ctx.currentTime + idx * 0.08 + 0.65);
+
+      });
+
+    } catch (e) {}
+
+  }
+
+
+
+  function isDoorUnlocked(day) {
+    if (previewMode) return true;
+    if (!calendarData.startDate) return false;
+    const start = new Date(`${calendarData.startDate}T00:00:00`);
+    const today = new Date();
+    start.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+    const elapsedDays = Math.floor((today - start) / 86400000);
+    return elapsedDays >= 0 && day <= elapsedDays + 1;
+  }
+
+  function renderCalendar() {
+
+    document.getElementById('team-badge').textContent = `✨ ${calendarData.company} ✨`;
+
+    document.getElementById('cal-subtitle').textContent = calendarData.subtitle;
+
+
+
+    const grid = document.getElementById('calendar-grid');
+
+    grid.innerHTML = '';
+
+
+
+    const patterns = ['pattern-teal', 'pattern-emerald', 'pattern-gold'];
+
+
+
+    calendarData.doors.filter(item => item.day <= (calendarData.days || 30)).forEach((item, index) => {
+
+      const unlocked = isDoorUnlocked(item.day);
+
+      const isOpened = openedDoors.includes(item.day);
+
+      const pattern = item.day === 30 ? 'pattern-gold' : patterns[index % patterns.length];
+
+
+
+      const wrapper = document.createElement('div');
+
+      wrapper.className = `door-wrapper ${item.day === 30 ? 'day-30' : ''} ${isOpened ? 'opened' : ''}`;
+
+      wrapper.id = `door-${item.day}`;
+
+
+
+      wrapper.innerHTML = `
+
+        <div class="door-inside" onclick="openSurpriseModal(${item.day})">
+
+          <div class="inside-emoji">${item.icon}</div>
+
+          <div class="inside-title">${item.title}</div>
+
+          <div class="inside-hint">Click to read again</div>
+
+        </div>
+
+        <div class="door-front ${pattern}">
+
+          <div class="door-top">
+
+            <span class="door-number">${item.day}</span>
+
+            <span class="door-status">${unlocked ? 'Open' : '🔒 Locked'}</span>
+
+          </div>
+
+          <div class="door-icon">${item.icon}</div>
+
+          <div class="door-footer">
+
+            <span>${item.category}</span>
+
+            <span class="knob"></span>
+
+          </div>
+
+        </div>
+
+      `;
+
+
+
+      wrapper.addEventListener('click', () => handleDoorClick(item.day, wrapper));
+
+      grid.appendChild(wrapper);
+
+    });
+
+  }
+
+
+
+  function handleDoorClick(day, wrapper) {
+
+    if (!isDoorUnlocked(day)) {
+
+      wrapper.classList.remove('shake');
+
+      void wrapper.offsetWidth;
+
+      wrapper.classList.add('shake');
+
+      showToast(`🌙 Door #${day} unlocks on Ramadan Day ${day}.`);
+
+      return;
+
+    }
+
+
+
+    if (!openedDoors.includes(day)) {
+
+      openedDoors.push(day);
+
+      localStorage.setItem('iceRamadanOpened', JSON.stringify(openedDoors));
+
+      wrapper.classList.add('opened');
+
+      playChime();
+
+      setTimeout(() => openSurpriseModal(day), 380);
+
+    } else {
+
+      openSurpriseModal(day);
+
+    }
+
+  }
+
+
+
+  function openSurpriseModal(day) {
+
+    const item = calendarData.doors.find(d => d.day === day);
+
+    if (!item) return;
+
+
+
+    document.getElementById('m-day').textContent = `Ramadan Day ${item.day} • ${item.category}`;
+
+    document.getElementById('m-emoji').textContent = item.icon;
+
+    document.getElementById('m-title').textContent = item.title;
+
+    document.getElementById('m-body').textContent = item.body;
+
+
+
+    const extra = document.getElementById('m-extra');
+
+    extra.innerHTML = '';
+
+
+
+    if (item.answer && item.answer.trim() !== '') {
+
+      const btn = document.createElement('button');
+
+      btn.className = 'btn btn-primary';
+
+      btn.textContent = '✨ Reveal Answer';
+
+      btn.onclick = () => {
+
+        extra.innerHTML = `<div class="reveal-box">${item.answer}</div>`;
+
+      };
+
+      extra.appendChild(btn);
+
+    }
+
+
+
+    document.getElementById('surprise-modal').classList.add('show');
+
+  }
+
+
+
+  function togglePreviewMode() {
+
+    previewMode = !previewMode;
+
+    const btn = document.getElementById('preview-toggle');
+
+    btn.textContent = previewMode ? '🔓 Preview All Days: ON' : '🔒 Daily Unlock: ON';
+
+    btn.classList.toggle('active', previewMode);
+
+    renderCalendar();
+
+    showToast(previewMode ? 'Preview mode ON: All Ramadan days can be opened now.' : 'Daily unlock is ON. Set the Ramadan start date in Customize Calendar.');
+
+  }
+
+
+
+  function toggleSound() {
+
+    soundEnabled = !soundEnabled;
+
+    const btn = document.getElementById('sound-toggle');
+
+    btn.textContent = soundEnabled ? '🔔 Gentle Chime: ON' : '🔕 Gentle Chime: OFF';
+
+    if (soundEnabled) playChime();
+
+  }
+
+
+
+  function resetDoors() {
+
+    openedDoors = [];
+
+    localStorage.removeItem('iceRamadanOpened');
+
+    renderCalendar();
+
+    showToast('All days have been reset.');
+
+  }
+
+
+
+  function openCustomizer() {
+
+    document.getElementById('edit-company').value = calendarData.company;
+
+    document.getElementById('edit-subtitle').value = calendarData.subtitle;
+    document.getElementById('edit-start-date').value = calendarData.startDate || '';
+    document.getElementById('edit-days').value = String(calendarData.days || 30);
+
+
+
+    const select = document.getElementById('edit-day-select');
+
+    select.innerHTML = '';
+
+    calendarData.doors.forEach(d => {
+
+      const opt = document.createElement('option');
+
+      opt.value = d.day;
+
+      opt.textContent = `Ramadan Day ${d.day} — ${d.title}`;
+
+      select.appendChild(opt);
+
+    });
+
+
+
+    loadDayIntoEditor();
+
+    document.getElementById('custom-modal').classList.add('show');
+
+  }
+
+
+
+  function loadDayIntoEditor() {
+
+    const day = parseInt(document.getElementById('edit-day-select').value, 10);
+
+    const door = calendarData.doors.find(d => d.day === day);
+
+    if (!door) return;
+
+    document.getElementById('edit-door-title').value = door.title;
+
+    document.getElementById('edit-door-body').value = door.body;
+
+    document.getElementById('edit-door-answer').value = door.answer || '';
+
+  }
+
+
+
+  function saveCustomizations() {
+
+    calendarData.company = document.getElementById('edit-company').value.trim() || "TBCS Ramadan Calendar";
+
+    calendarData.subtitle = document.getElementById('edit-subtitle').value.trim();
+    calendarData.startDate = document.getElementById('edit-start-date').value;
+    calendarData.days = parseInt(document.getElementById('edit-days').value, 10) || 30;
+
+
+
+    const day = parseInt(document.getElementById('edit-day-select').value, 10);
+
+    const door = calendarData.doors.find(d => d.day === day);
+
+    if (door) {
+
+      door.title = document.getElementById('edit-door-title').value.trim();
+
+      door.body = document.getElementById('edit-door-body').value.trim();
+
+      door.answer = document.getElementById('edit-door-answer').value.trim();
+
+    }
+
+
+
+    localStorage.setItem('iceRamadanData', JSON.stringify(calendarData));
+
+    renderCalendar();
+
+    closeModal('custom-modal');
+
+    showToast('✅ Customizations saved!');
+
+  }
+
+
+
+  function closeModal(id) {
+
+    document.getElementById(id).classList.remove('show');
+
+  }
+
+
+
+  function closeModalOnBackdrop(e, id) {
+
+    if (e.target.id === id) closeModal(id);
+
+  }
+
+
+
+  function showToast(msg) {
+
+    const t = document.getElementById('toast');
+
+    t.textContent = msg;
+
+    t.classList.add('show');
+
+    clearTimeout(window._toastTimer);
+
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+
+  }
+
+
+
+  buildLights();
+
+  initStars();
+
+  renderCalendar();
+
+</script>
+
+</body>
+
+</html>

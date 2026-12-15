@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ICE Ramadan Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: rgb(0, 0, 104);
+    --bg-mid: rgb(10, 0, 90);
+    --gold: #e8c36a;
+    --gold-dark: #b58a3a;
+    --teal: #0f766e;
+    --teal-light: #15958a;
+    --cream: #fff9e9;
+    --text-dark: #000000;
+    --glass: rgba(0, 204, 255, 0.08);
+    --glass-border: rgba(245, 194, 73, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+
+  /* body {
+    background-color: #061521; 
+    url("Ramadan Advent Caldendar BG 2.jpeg"),
+    background-image:
+        url("Ramadan Advent Caldendar BG 6.png"), 
+        radial-gradient(circle at top, rgb(0, 0, 12) 0%, rgb(0, 12, 78) 58%, rgb(0, 0, 5) 100%);
+    font-family: 'Calisto MT', Plus Jakarta Sans, sans-serif;
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    background-size: 100% auto;
+    background-position: center top;
+    background-repeat: no-repeat;
+  } */
+  
+  body {
+  font-family: 'Calisto MT', Plus Jakarta Sans, sans-serif;  
+  background: radial-gradient(circle at top, rgb(0, 0, 22) 50%, rgb(0, 0, 45) 100%);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+  /* Starry Ramadan sky */
+
+  #star-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+    position: relative;
+    z-index: 3;
+    background-image: url(/Ramadan\ Advent\ Caldendar\ BG\ 6.png);
+    background-repeat: no-repeat;
+    background-position: center top;    
+  } */
+
+
+.container {
+  max-width: 1120px;
+  margin: 24px auto 60px;
+  padding: 28px 24px 60px;
+  position: relative;
+  z-index: 3;
+  /* border-radius: 24px; */
+  border: 0.01px solid var(--gold-dark);
+  background:
+    linear-gradient(rgba(0, 0, 33, 0.55), rgba(0, 0, 33, 0.72)),
+    url("Ramadan Advent Caldendar BG 7.png") center top / cover no-repeat;
+  /* box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); */
+}
+  /* Header & Controls */
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  h1 {
+    font-family:  'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    color: var(--gold);
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    max-width: 640px;
+    margin: 0 auto 22px;
+    color: var(--cream);
+    font-size: 1.02rem;
+    line-height: 1.5;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    padding: 12px 18px;
+    border-radius: 16px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .btn {
+    background: rgba(172, 116, 116, 0.1);
+    color: var(--cream);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+  }
+
+  .btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+  }
+
+  .btn.active {
+    background: rgb(0, 0, 55);
+    color: var(--cream);
+    border-color: rgb(0, 0, 150);    
+  }
+  
+  .btn-primary {
+    background: var(--gold-dark);
+    border-color: var(--gold);
+    color: rgb(0, 0, 40);
+  }
+
+  .btn-primary:hover {
+    background: var(--gold);
+  }
+
+  /* Grid of 30 Ramadan days */
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 18px;
+    perspective: 1200px;
+  }
+
+  .door-wrapper {
+    position: relative;
+    height: 185px;
+    border-radius: 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .door-wrapper.day-30 {
+    grid-column: span 2;
+  }
+
+  @media (max-width: 480px) {
+    .calendar-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .door-wrapper {
+      height: 155px;
+    }
+    .door-wrapper.day-30 {
+      grid-column: span 2;
+    }
+  }
+
+/* Center Islamic archway silhouette */
+.door-emblem {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: auto 0;
+  pointer-events: none;
+}
+
+.door-arch-svg {
+  width: 44px;
+  height: 54px;
+  color: rgba(232, 195, 106, 0.72);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+  /* Inside behind the door */
+
+  .door-inside {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgb(0, 0, 124) 0%, rgb(7, 0, 51) 100%);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.2);
+    border: 2px solid var(--gold);
+  } 
+
+  /* .door-inside .inside-emoji {
+    font-size: 2rem;
+    margin-bottom: 6px;
+  }
+
+  .door-inside .inside-title {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--gold);
+    margin-bottom: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2; 
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .door-inside .inside-hint {
+    font-size: 0.76rem;
+    color: #ffffff;
+    font-weight: 600;
+  } */ 
+
+.door-inside .inside-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.door-inside .inside-hint {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+  /* Front swinging door */
+
+  .door-front {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    transform-origin: left center;
+    transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    border: 2px solid rgba(245, 194, 73, 0.45);
+    backface-visibility: hidden;
+  }
+
+  .door-front.pattern-gold {
+    background: linear-gradient(135deg, #c49a43 0%, #79551e 100%);
+  }
+
+  .door-wrapper:hover .door-front {
+    box-shadow: 0 14px 28px rgba(245, 194, 73, 0.28);
+    border-color: var(--gold);
+  }
+
+  .door-wrapper.opened .door-front {
+    transform: rotateY(-108deg);
+    pointer-events: none;
+  }
+
+  .door-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .door-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.35rem;
+    font-weight: 700;
+    color: var(--cream);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    line-height: 1;
+  }
+
+  .door-status {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--cream);
+  }
+
+  .door-icon {
+    font-size: 2.1rem;
+    text-align: center;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));
+  }
+
+  /* .door-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: rgba(255, 249, 235, 0.85);
+    font-weight: 500;
+  }  */
+  
+/* .door-footer {
+  display: flex;
+  justify-content:center; 
+  align-items: center;
+  text-align: center;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 249, 235, 0.88);
+  font-weight: 600;
+  line-height: 1.25;
+} */
+
+.door-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.door-footer span {
+  width: 100%;
+  text-align: center;
+}
+  /* .door-footer {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 249, 235, 0.88);
+  font-weight: 600;
+} */
+
+
+  /* .knob {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffe699, #b57d14);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  } */
+
+  /* Shake animation for locked doors */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+
+  .shake {
+    animation: shake 0.4s ease;
+  }
+
+  /* Modal */
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 5, 17, 0.8);
+    backdrop-filter: blur(6px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.show {
+    display: flex;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-card {
+    background: linear-gradient(135deg, rgb(0, 0, 124) 0%, rgb(7, 0, 51) 100%);
+    color: var(--text-dark);
+    max-width: 540px;
+    width: 100%;
+    border-radius: 24px;
+    padding: 32px 28px;
+    position: relative;
+    border: 3px solid var(--gold);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    text-align: center;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(29, 43, 38, 0.1);
+    color: var(--cream);
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .modal-close:hover {
+    background: rgba(29, 43, 38, 0.2);
+  }
+
+  .modal-day-pill {
+    display: inline-block;
+    background: var(--gold-dark);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .modal-emoji {
+    font-size: 3.4rem;
+    margin-bottom: 10px;
+  }
+
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.1rem;
+    color: var(--gold);
+    margin-bottom: 12px;
+    line-height: 1.15;
+  }
+
+  .modal-body {
+    font-size: 1.03rem;
+    line-height: 1.6;
+    color: var(--cream);
+    margin-bottom: 18px;
+  }
+
+  .reveal-box {
+    background: rgba(255, 255, 255, 0.644);
+    border: 1px dashed #191e4d;
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 12px;
+    font-weight: 600;
+    color: #ebd367;
+  }
+
+  /* Customizer Form */
+  .custom-form {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .custom-form label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .custom-form input,
+  .custom-form textarea,
+  .custom-form select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #c5bca8;
+    font-family: inherit;
+    font-size: 0.95rem;
+    background: rgb(0, 0, 40);
+    color: var(--cream);
+  }
+
+  .custom-form textarea {
+    min-height: 85px;
+    resize: vertical;
+  }
+
+  /* Toast Notification */
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: rgb(0, 0, 50);
+  color: var(--cream);
+  border: 1px solid var(--gold);
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  z-index: 100;
+  transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;
+  text-align: center;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+  /* .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgb(0, 0, 50);
+    color: var(--cream);
+    border: 1px solid var(--gold);
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    z-index: 100;
+    transition: transform 0.3s ease;
+    text-align: center;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  } */
+
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    color: rgba(255, 249, 235, 0.65);
+    font-size: 0.88rem;
+  }
+
+
+</style>
+</head>
+
+<body>
+
+  <canvas id="star-canvas"></canvas>
+
+<div class="lanterns-bar" id="lanterns-bar"></div>
+<div class="container">
+  <header>
+    <div class="badge" id="team-badge"></div>
+    <h1 id="cal-title">Ramadan Daily Reminders</h1>
+    <p class="subtitle" id="cal-subtitle">
+      Welcome to a sacred month and drawing closer to Allah. Open a daily door for a Reminder consisting of Qur'anic Ayats, Sunnah habit, Hadiths and extra good deeds.
+    </p>
+        <div class="toolbar">
+
+      <button class="btn" id="preview-toggle" onclick="togglePreviewMode()">
+        Daily Unlock: ON
+      </button>
+
+      <button class="btn" onclick="openCustomizer()">
+        Customize Calendar
+      </button>
+
+      <button class="btn" id="sound-toggle" onclick="toggleSound()">
+        Gentle Chime: ON
+      </button>
+
+      <button class="btn btn-primary" onclick="resetDoors()">
+        Reset Open Days
+      </button>
+    </div>
+
+  </header>
+
+  <main class="calendar-grid" id="calendar-grid"></main>
+  <footer>
+    <p></p>
+  </footer>
+</div>
+
+<!-- Surprise Reveal Modal -->
+
+<div class="modal-backdrop" id="surprise-modal" onclick="closeModalOnBackdrop(event, 'surprise-modal')">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal('surprise-modal')">X</button>
+    <div class="modal-day-pill" id="m-day">Ramadan Day 1</div>
+    <div class="modal-emoji" id="m-emoji"></div>
+    <h2 class="modal-title" id="m-title">Ramadan Day 1</h2>
+    <div class="modal-body" id="m-body">Body text goes here.</div>
+    <div id="m-extra"></div>
+  </div>
+</div>
+
+<!-- Manager Customizer Modal -->
+
+<div class="modal-backdrop" id="custom-modal" onclick="closeModalOnBackdrop(event, 'custom-modal')">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal('custom-modal')">✕</button>
+    <div class="modal-day-pill">Calendar Settings</div>
+    <h2 class="modal-title" style="font-size:1.8rem;">Customize Your Ramadan Calendar</h2>
+    <div class="custom-form">
+      <div>
+        <label for="edit-company">Organisation / Team Name</label>
+        <input type="text" id="edit-company" placeholder="e.g., Acme Corp Team" />
+      </div>
+      <div>
+        <label for="edit-subtitle">Welcome Message</label>
+        <input type="text" id="edit-subtitle" />
+      </div>
+      <div>
+        <label for="edit-days">Calendar length</label>
+        <select id="edit-days">
+          <option value="29">29 days</option>
+          <option value="30">30 days</option>
+        </select>
+      </div>
+      <hr style="border:none; border-top:1px solid var(--gold); margin: 4px 0;">
+      <div>
+        <label for="edit-day-select">Edit a Ramadan Day</label>
+        <select id="edit-day-select" onchange="loadDayIntoEditor()"></select>
+      </div>
+      <div>
+        <label for="edit-door-title">Day Headline</label>
+        <input type="text" id="edit-door-title" />
+      </div>
+      <div>
+        <label for="edit-door-body">Message / Reflection / Activity</label>
+        <textarea id="edit-door-body"></textarea>
+      </div>
+      <div>
+        <label for="edit-door-answer">Reveal / Answer (Optional)</label>
+        <input type="text" id="edit-door-answer" placeholder="Leave blank if not needed" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:8px;">
+        <button class="btn" style="color:var(--cream); border-color:#c5bca8;" onclick="closeModal('custom-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveCustomizations()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">Message</div>
+
+<!--Javascript-->
+
+<script>
+  const defaultCalendarData = {
+    company: "TBCS Ramadan Calendar",
+    subtitle: "A month of reflection, kindness and connection. Open a daily door for a Ramadan thought, team activity, trivia question or good deed.",
+    days: 30,
+    doors: [
+      {
+        day: 1,
+        icon: "",
+        category: "Ayat",
+        title: "The Purpose of Fasting",
+        body: "“O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become mindful of Allah.” — Surah Al-Baqarah 2:183",
+        answer: ""
+        // Ref: (Surah Al-Baqarah 2:183)
+      },
+      {
+        day: 2,
+        icon: "",
+        category: "Hadith",
+        title: "Gates of Paradise Open",
+        body: "When Ramadan begins, the gates of Paradise are opened, the gates of Hellfire are closed, and the devils are chained. — Sahih al-Bukhari 1899",
+        answer: ""
+      },
+      {
+        day: 3,
+        icon: "",
+        category: "Ayat",
+        title: "Month of the Qur'an",
+        body: "Ramadan is the month in which the Qur'an was sent down as guidance and clear proofs—and Allah intends ease for you, not hardship. — Surah Al-Baqarah 2:185",
+        answer: ""
+      },
+      {
+        day: 4,
+        icon: "",
+        category: "Sunnah",
+        title: "Blessing in Suhoor",
+        body: "Eat the pre-dawn meal (Suhoor), for there is blessing in it—even if it is just a sip of water. — Sahih al-Bukhari 1923",
+        answer: ""
+      },
+      {
+        day: 5,
+        icon: "",
+        category: "Kindness",
+        title: "A Smile is Charity",
+        body: "Your smile for your brother or sister is charity, and enjoining good and forbidding evil is charity. — Jami' at-Tirmidhi 1956",
+        answer: ""
+      },
+      {
+        day: 6,
+        icon: "",
+        category: "Hadith",
+        title: "Guarding Speech & Temper",
+        body: "Fasting is a shield; if anyone reviles you or fights you, say: “I am fasting.” — Sahih al-Bukhari 1904",
+        answer: ""
+      },
+      {
+        day: 7,
+        icon: "",
+        category: "Ayat",
+        title: "Allah is Close",
+        body: "“And when My servants ask you concerning Me—indeed I am near. I respond to the invocation of the supplicant when he calls upon Me.” — Surah Al-Baqarah 2:186",
+        answer: ""
+      },
+      {
+        day: 8,
+        icon: "",
+        category: "Dua",
+        title: "Breaking the Fast (Iftar)",
+        body: "Upon breaking the fast, say: “Dhahaba al-zama' wa abtallat al-'urooq wa thabata al-ajr in sha' Allah” (Thirst has gone, the veins are moistened, and the reward is assured, if Allah wills). — Sunan Abi Dawud 2357",
+        answer: ""
+      },
+      {
+        day: 9,
+        icon: "",
+        category: "Kindness",
+        title: "Feeding a Fasting Person",
+        body: "Whoever provides food for someone fasting to break their fast receives a reward like theirs, without reducing the fasting person's reward at all. — Jami' at-Tirmidhi 807",
+        answer: ""
+      },
+      {
+        day: 10,
+        icon: "",
+        category: "Hadith",
+        title: "Sincere Fasting",
+        body: "Whoever fasts Ramadan out of faith and seeking reward will have their past sins forgiven. — Sahih al-Bukhari 38",
+        answer: ""
+      },
+      {
+        day: 11,
+        icon: "",
+        category: "Ayat",
+        title: "Charity Multiplied",
+        body: "Those who spend in the way of Allah are like a seed that grows seven spikes, with a hundred grains in each spike—and Allah multiplies for whom He wills. — Surah Al-Baqarah 2:261",
+        answer: ""
+      },
+      {
+        day: 12,
+        icon: "",
+        category: "Kindness",
+        title: "Care for Neighbors",
+        body: "Check in on a neighbor or share something good with them today; caring for neighbors is a lasting mark of faith and community. — Sahih al-Bukhari 6018",
+        answer: ""
+      },
+      {
+        day: 13,
+        icon: "",
+        category: "Hadith",
+        title: "Standing in Night Prayer",
+        body: "Whoever stands in prayer during the nights of Ramadan out of faith and seeking reward will have their previous sins forgiven. — Sahih al-Bukhari 37",
+        answer: ""
+      },
+      {
+        day: 14,
+        icon: "",
+        category: "Dua",
+        title: "Guidance & Contentment",
+        body: "“Allahumma inni as'aluka al-huda wa't-tuqa wa'l-'afaf wa'l-ghina” — O Allah, I ask You for guidance, piety, chastity, and self-sufficiency. — Sahih Muslim 2721",
+        answer: ""
+      },
+      {
+        day: 15,
+        icon: "",
+        category: "Hadith",
+        title: "Generosity in Ramadan",
+        body: "The Prophet (peace be upon him) was the most generous of people, and he was even more generous in Ramadan when meeting Jibril each night to review the Qur'an. — Sahih al-Bukhari 6",
+        answer: ""
+      },
+      {
+        day: 16,
+        icon: "",
+        category: "Kindness",
+        title: "Removing Harm",
+        body: "Removing something harmful from a path is a branch of faith—take a moment today to leave a shared space cleaner or safer for others. — Sahih Muslim 35",
+        answer: ""
+      },
+      {
+        day: 17,
+        icon: "",
+        category: "Sunnah",
+        title: "Hastening to Break the Fast",
+        body: "People will remain upon goodness so long as they hasten to break their fast at sunset, traditionally with fresh dates, dried dates, or water. — Sahih al-Bukhari 1957, Sunan Abi Dawud 2356",
+        answer: ""
+      },
+      {
+        day: 18,
+        icon: "",
+        category: "Dua",
+        title: "Mercy for Parents",
+        body: "“And say, 'My Lord, have mercy upon them [my parents] as they brought me up [when I was] small.'” — Surah Al-Isra 17:24",
+        answer: ""
+      },
+      {
+        day: 19,
+        icon: "",
+        category: "Hadith",
+        title: "Truthful & Kind Speech",
+        body: "Whoever does not give up false speech and acting upon it, Allah has no need for them to give up their food and drink. — Sahih al-Bukhari 1903",
+        answer: ""
+      },
+      {
+        day: 20,
+        icon: "",
+        category: "Ayat",
+        title: "The Night of Decree",
+        body: "“Indeed, We sent the Qur'an down during the Night of Decree... The Night of Decree is better than a thousand months.” — Surah Al-Qadr 97:1–3",
+        answer: ""
+      },
+      {
+        day: 21,
+        icon: "",
+        category: "Sunnah",
+        title: "Striving in the Last Ten",
+        body: "When the last ten nights of Ramadan began, the Prophet (peace be upon him) revived the night, woke his family, and strove earnestly in worship. — Sahih al-Bukhari 2024",
+        answer: ""
+      },
+      {
+        day: 22,
+        icon: "",
+        category: "Dua",
+        title: "Asking for Pardon",
+        body: "“Allahumma innaka 'afuwwun tuhibbu al-'afwa fa'fu 'anni” — O Allah, You are Pardoning and love to pardon, so pardon me. — Jami' at-Tirmidhi 3513",
+        answer: ""
+      },
+      {
+        day: 23,
+        icon: "",
+        category: "Dua",
+        title: "Blessing the Host at Iftar",
+        body: "When breaking fast at someone's home, pray that fasting people break their fast with them, the righteous eat their food, and angels send blessings upon them. — Sunan Abi Dawud 3854",
+        answer: ""
+      },
+      {
+        day: 24,
+        icon: "",
+        category: "Kindness",
+        title: "A Good Word",
+        body: "“And speak to people good [words]” (Surah Al-Baqarah 2:83), and remember that a good, uplifting word is charity. — Sahih al-Bukhari 2989",
+        answer: ""
+      },
+      {
+        day: 25,
+        icon: "",
+        category: "Reflection",
+        title: "Peace Until Dawn",
+        body: "“Peace it is until the emergence of dawn.” — Surah Al-Qadr 97:5. Take quiet time tonight for sincere dua, dhikr, and reflection.",
+        answer: ""
+      },
+      {
+        day: 26,
+        icon: "",
+        category: "Sunnah",
+        title: "Zakat al-Fitr",
+        body: "Zakat al-Fitr is prescribed to purify the fasting person from idle talk and to provide food for the poor before the Eid prayer. — Sunan Abi Dawud 1609",
+        answer: ""
+      },
+      {
+        day: 27,
+        icon: "",
+        category: "Reflection",
+        title: "Seeking the Odd Nights",
+        body: "The Prophet (peace be upon him) encouraged seeking Laylat al-Qadr in the odd nights of the last ten nights of Ramadan. — Sahih al-Bukhari 2017",
+        answer: ""
+      },
+      {
+        day: 28,
+        icon: "",
+        category: "Reflection",
+        title: "Carrying Goodness Forward",
+        body: "“And worship your Lord until there comes to you the certainty [death].” — Surah Al-Hijr 15:99. Choose one habit from Ramadan to keep after the month ends.",
+        answer: ""
+      },
+      {
+        day: 29,
+        icon: "",
+        category: "Ayat",
+        title: "Completing the Month with Gratitude",
+        body: "“...and that you complete the period and that you glorify Allah for that [to] which He has guided you; perhaps you will be grateful.” — Surah Al-Baqarah 2:185",
+        answer: ""
+      },
+      {
+        day: 30,
+        icon: "",
+        category: "Eid al-Fitr",
+        title: "Eid Mubarak! Sunnahs of Eid",
+        body: "Eat an odd number of dates before going out for Eid prayer (Bukhari 953), wear your best clean clothes and recite Takbir (Bukhari 971), take a different route home (Bukhari 986), and say: “TaqabbalAllahu minna wa minkum” (May Allah accept from us and from you).",
+        answer: ""
+      }
+    ]
+  };
+
+  let savedCalendarData = JSON.parse(localStorage.getItem('iceRamadanData') || 'null');
+  let calendarData = savedCalendarData && savedCalendarData.doors && savedCalendarData.doors.some(d => /Ramadan|Eid|Qur’an|Quran/i.test(d.title + ' ' + d.body))
+    ? savedCalendarData : JSON.parse(JSON.stringify(defaultCalendarData));
+    
+  let openedDoors = JSON.parse(localStorage.getItem('iceRamadanOpened')) || [];
+  let previewMode = false;
+  let soundEnabled = false;
+
+  // // Build String Lights
+
+  // function buildLights() {
+  //   const bar = document.getElementById('lanterns-bar');
+  //   const count = Math.floor(window.innerWidth / 38);
+  //   bar.innerHTML = '';
+  //   for (let i = 0; i < count; i++) {
+  //     const bulb = document.createElement('div');
+  //     bulb.className = 'lantern';
+  //     bar.appendChild(bulb);
+  //   }
+  // }
+
+  // // Subtle drifting star animation
+
+  // function initStars() {
+  //   const canvas = document.getElementById('star-canvas');
+  //   const ctx = canvas.getContext('2d');
+
+  //   let width = canvas.width = window.innerWidth;
+  //   let height = canvas.height = window.innerHeight;
+
+  //   window.addEventListener('resize', () => {
+  //     width = canvas.width = window.innerWidth;
+  //     height = canvas.height = window.innerHeight;
+  //     buildLights();
+  //   });
+
+  //   const flakes = Array.from({ length: 95 }, () => ({
+  //     x: Math.random() * width,
+  //     y: Math.random() * height,
+  //     r: Math.random() * 3 + 1.2,
+  //     d: Math.random() * 1 + 0.4,
+  //     swing: Math.random() * Math.PI * 2
+  //   }));
+
+  //   function draw() {
+  //     ctx.clearRect(0, 0, width, height);
+  //     ctx.fillStyle = 'rgba(232, 195, 106, 0.78)';
+  //     ctx.beginPath();
+  //     for (const f of flakes) {
+  //       ctx.moveTo(f.x, f.y);
+  //       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+  //     }
+
+  //     ctx.fill();
+
+  //     for (const f of flakes) {
+  //       f.swing += 0.015;
+  //       f.y += f.d * 0.18;
+  //       f.x += Math.sin(f.swing) * 0.18;
+  //       if (f.y > height) {
+  //         f.y = -5;
+  //         f.x = Math.random() * width;
+  //       }
+  //     }
+  //     requestAnimationFrame(draw);
+  //   }
+  //   draw();
+  // }
+
+  // Gentle Web Audio Chime
+
+  function playChime() {
+    if (!soundEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.08 + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.08);
+        osc.stop(ctx.currentTime + idx * 0.08 + 0.65);
+      });
+    } catch (e) {}
+  }
+
+  function isDoorUnlocked(day) {
+    if (previewMode) return true;
+    // Unlock doors up to today's date number: on the 7th, days 1–7 are open.
+    const today = new Date();
+    const unlockedThrough = Math.min(today.getDate(), calendarData.days || 30);
+    return day <= unlockedThrough;
+  }
+
+  function renderCalendar() {
+    document.getElementById('cal-subtitle').textContent = calendarData.subtitle;
+    const grid = document.getElementById('calendar-grid');
+    grid.innerHTML = '';
+    const patterns = ['pattern-gold'];
+    calendarData.doors.filter(item => item.day <= (calendarData.days || 30)).forEach((item, index) => {
+      const unlocked = isDoorUnlocked(item.day);
+      const isOpened = openedDoors.includes(item.day);
+      const pattern = item.day === 30 ? 'pattern-gold' : patterns[index % patterns.length];
+      const wrapper = document.createElement('div');
+      const archEmblemSVG = `
+  <svg class="door-arch-svg" viewBox="0 0 48 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M8 56V26C8 14.5 15.2 6.5 24 3C32.8 6.5 40 14.5 40 26V56H8Z" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M13 52V27.5C13 18.5 18.2 12.2 24 9.2C29.8 12.2 35 18.5 35 27.5V52H13Z" stroke="currentColor" stroke-width="1" stroke-dasharray="2.5 2.5" opacity="0.8"/>
+  </svg>
+`;
+      wrapper.className = `door-wrapper ${item.day === 30 ? 'day-30' : ''} ${isOpened ? 'opened' : ''}`;
+      wrapper.id = `door-${item.day}`;
+      wrapper.innerHTML = `
+  <div class="door-inside" onclick="openSurpriseModal(${item.day})">
+    <div class="inside-title">${item.title}</div>
+    <div class="inside-hint">Read again</div>
+  </div>
+  <div class="door-front ${pattern}">
+    <div class="door-top">
+      <span class="door-number">${item.day}</span>
+      <span class="door-status">${unlocked ? 'Open' : 'Locked'}</span>
+    </div>
+    <div class="door-emblem">${archEmblemSVG}</div>
+    <div class="door-footer">
+      <span>${item.title}</span>
+    </div>
+  </div>
+`;
+      
+//       wrapper.innerHTML = `
+//   <div class="door-inside" onclick="openSurpriseModal(${item.day})">
+//     <div class="inside-title">${item.title}</div>
+//     <div class="inside-hint">${item.category} • Read again</div>
+//   </div>
+//   <div class="door-front ${pattern}">
+//     <div class="door-top">
+//       <span class="door-number">${item.day}</span>
+//       <span class="door-status">${unlocked ? 'Open' : 'Locked'}</span>
+//     </div>
+//     <div class="door-emblem">${archEmblemSVG}</div>
+//     <div class="door-footer">
+//       <span>${item.category}</span>
+//     </div>
+//   </div>
+// `;
+
+
+//       wrapper.innerHTML = `
+//       <div class="door-inside" onclick="openSurpriseModal(${item.day})">
+//         ${item.icon ? `<div class="inside-emoji">${item.icon}</div>` : ''}
+//       <div class="inside-title">${item.title}</div>
+//       <div class="inside-hint">Click to read again</div>
+//   </div>
+//   <div class="door-front ${pattern}">
+//     <div class="door-top">
+//       <span class="door-number">${item.day}</span>
+//       <span class="door-status">${unlocked ? 'Open' : 'Locked'}</span>
+//     </div>
+//     ${item.icon ? `<div class="door-icon">${item.icon}</div>` : ''}
+//     <div class="door-footer">
+//       <span>${item.category}</span>
+//       <span class="knob"></span>
+//     </div>
+//   </div>
+// `;
+
+      wrapper.addEventListener('click', () => handleDoorClick(item.day, wrapper));
+      grid.appendChild(wrapper);
+    });
+  }
+
+  function handleDoorClick(day, wrapper) {
+    if (!isDoorUnlocked(day)) {
+      wrapper.classList.remove('shake');
+      void wrapper.offsetWidth;
+      wrapper.classList.add('shake');
+      showToast(`Door #${day} unlocks on Ramadan Day ${day}.`);
+      return;
+    }
+
+
+    if (!openedDoors.includes(day)) {
+      openedDoors.push(day);
+      localStorage.setItem('iceRamadanOpened', JSON.stringify(openedDoors));
+      wrapper.classList.add('opened');
+      playChime();
+      setTimeout(() => openSurpriseModal(day), 380);
+    } else {
+      openSurpriseModal(day);
+    }
+  }
+
+function openSurpriseModal(day) {
+    const item = calendarData.doors.find(d => d.day === day);
+    if (!item) return;
+    document.getElementById('m-day').textContent = `Ramadan Day ${item.day} • ${item.category}`;
+    document.getElementById('m-title').textContent = item.title;
+
+    const parts = item.body.split(' — ');
+    const bodyEl = document.getElementById('m-body');
+    if (parts.length > 1) {
+      const quote = parts.slice(0, -1).join(' — ');
+      const ref = parts[parts.length - 1].replace(/\s+(\d+)/, '<span style="margin-left:0.22em;">$1</span>');
+      bodyEl.innerHTML = `${quote}<br><span style="display:inline-block; margin-top:6px; opacity:0.9;">(${ref})</span>`;
+    } else {
+      bodyEl.textContent = item.body;
+    }
+    // if (parts.length > 1) {
+    //   const quote = parts.slice(0, -1).join(' — ');
+    //   const ref = parts[parts.length - 1];
+    //   bodyEl.innerHTML = `${quote}<br><span style="opacity:0.88;">(${ref})</span>`;
+    // } else {
+    //   bodyEl.textContent = item.body;
+    // }
+
+    const extra = document.getElementById('m-extra');
+    extra.innerHTML = '';
+
+    if (item.answer && item.answer.trim() !== '') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = 'Reveal Answer';
+      btn.onclick = () => {
+        extra.innerHTML = `<div class="reveal-box">${item.answer}</div>`;
+      };
+      extra.appendChild(btn);
+    }
+
+    document.getElementById('surprise-modal').classList.add('show');
+  }
+
+  // function openSurpriseModal(day) {
+  //   const item = calendarData.doors.find(d => d.day === day);
+  //   if (!item) return;
+  //   document.getElementById('m-day').textContent = `Ramadan Day ${item.day} • ${item.category}`;
+  //   // const emojiEl = document.getElementById('m-emoji');
+  //     // emojiEl.textContent = item.icon || '';
+  //     // emojiEl.style.display = item.icon ? 'block' : 'none';
+  //   document.getElementById('m-title').textContent = item.title;
+  //   document.getElementById('m-body').textContent = item.body;
+
+  //   const extra = document.getElementById('m-extra');
+  //   extra.innerHTML = '';
+
+  //   if (item.answer && item.answer.trim() !== '') {
+  //     const btn = document.createElement('button');
+  //     btn.className = 'btn btn-primary';
+  //     btn.textContent = 'Reveal Answer';
+  //     btn.onclick = () => {
+  //       extra.innerHTML = `<div class="reveal-box">${item.answer}</div>`;
+  //     };
+  //     extra.appendChild(btn);
+  //   }
+
+  //   document.getElementById('surprise-modal').classList.add('show');
+  // }
+
+  function togglePreviewMode() {
+    previewMode = !previewMode;
+    const btn = document.getElementById('preview-toggle');
+    btn.textContent = previewMode ? 'Preview All Days: ON' : 'Daily Unlock: ON';
+    btn.classList.toggle('active', previewMode);
+    renderCalendar();
+    showToast(previewMode ? 'Preview mode ON: All Ramadan days can be opened now.' : 'Daily unlock is ON. Doors follow today’s date.');
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    const btn = document.getElementById('sound-toggle');
+    btn.textContent = soundEnabled ? 'Gentle Chime: ON' : 'Gentle Chime: OFF';
+    if (soundEnabled) playChime();
+  }
+
+  function resetDoors() {
+    openedDoors = [];
+    localStorage.removeItem('iceRamadanOpened');
+    renderCalendar();
+    showToast('All days have been reset.');
+  }
+
+  function openCustomizer() {
+    document.getElementById('edit-company').value = calendarData.company;
+    document.getElementById('edit-subtitle').value = calendarData.subtitle;
+    document.getElementById('edit-days').value = String(calendarData.days || 30);
+
+    const select = document.getElementById('edit-day-select');
+    select.innerHTML = '';
+    calendarData.doors.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d.day;
+      opt.textContent = `Ramadan Day ${d.day} — ${d.title}`;
+      select.appendChild(opt);
+    });
+
+    loadDayIntoEditor();
+    document.getElementById('custom-modal').classList.add('show');
+  }
+
+  function loadDayIntoEditor() {
+    const day = parseInt(document.getElementById('edit-day-select').value, 10);
+    const door = calendarData.doors.find(d => d.day === day);
+    if (!door) return;
+    document.getElementById('edit-door-title').value = door.title;
+    document.getElementById('edit-door-body').value = door.body;
+    document.getElementById('edit-door-answer').value = door.answer || '';
+  }
+
+  function saveCustomizations() {
+    calendarData.company = document.getElementById('edit-company').value.trim() || "TBCS Ramadan Calendar";
+    calendarData.subtitle = document.getElementById('edit-subtitle').value.trim();
+    calendarData.days = parseInt(document.getElementById('edit-days').value, 10) || 30;
+
+    const day = parseInt(document.getElementById('edit-day-select').value, 10);
+    const door = calendarData.doors.find(d => d.day === day);
+
+    if (door) {
+      door.title = document.getElementById('edit-door-title').value.trim();
+      door.body = document.getElementById('edit-door-body').value.trim();
+      door.answer = document.getElementById('edit-door-answer').value.trim();
+    }
+
+    localStorage.setItem('iceRamadanData', JSON.stringify(calendarData));
+    renderCalendar();
+    closeModal('custom-modal');
+    showToast('Customizations saved!');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+  }
+
+  function closeModalOnBackdrop(e, id) {
+    if (e.target.id === id) closeModal(id);
+  }
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => {
+      t.classList.remove('show');
+    }, 3200);
+  }
+
+  // function showToast(msg) {
+  //   const t = document.getElementById('toast');
+  //   t.textContent = msg;
+  //   t.classList.add('show');
+  //   clearTimeout(window._toastTimer);
+  //   window._toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+  // }
+
+  // buildLights();
+  // initStars();
+  renderCalendar();
+</script>
+
+</body>
+</html>
+
+
